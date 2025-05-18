@@ -96,7 +96,7 @@ def read_bms(bms_device, ident) -> BatteryData:
                     cell_voltage = CellVoltage(voltage=voltage)
                     cell_voltages.append(cell_voltage)
                 
-                voltage_delta = max(voltages) - min(voltages)
+                voltage_delta = max(cell_voltages) - min(cell_voltages)
                 
                 # Temperatures are in the next nine bytes (MOSFET, Probe 1 and Probe 2), register id + two bytes each for data
                 # Anything over 100 is negative, so 110 == -10                    
@@ -134,7 +134,6 @@ def read_bms(bms_device, ident) -> BatteryData:
 
 
 def send_inverter(inverter_device, battery_data: BatteryData):
-    # gpt crap
     info = b''
     info += struct.pack('>H', int(battery_data.voltage * 10))
     info += struct.pack('>h', int(battery_data.current * 10))
@@ -152,7 +151,6 @@ def send_inverter(inverter_device, battery_data: BatteryData):
     body = ver + adr + cid1 + cid2 + length + info
     checksum = (0xFF - (sum(body) & 0xFF)) + 1
     frame = b'\x7E' + body + struct.pack('B', checksum & 0xFF) + b'\x0D'
-    # end
     inverter_device.write(frame)
 
 
